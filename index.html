@@ -507,8 +507,8 @@ html[lang="hi"] .ad-slot::before { content: "विज्ञापन" }
       <form id="f">
         <div class="group">
           <p class="group-title">Pay</p>
-          <label for="level">Pay Matrix level
-            <small>Shown with the old 6th CPC Grade Pay. University and college teachers: pick your Academic Grade Pay (AGP).</small>
+          <label for="level">Pay level
+            <small>Not sure? Find your old Grade Pay (GP) in the list.</small>
             <select id="level"></select></label>
           <label for="basicSel"><span id="basicLbl">Basic pay (7th CPC Pay Matrix)</span>
             <select id="basicSel"></select>
@@ -858,11 +858,18 @@ const $ = id => document.getElementById(id);
 const inr = n => "₹" + Math.round(n).toLocaleString("en-IN");
 const levelNum = l => parseFloat(l.replace(/^A/, "")); // "13A" -> 13, "A12" -> 12
 
+/* Level dropdown: just the level and its old Grade Pay ("Level 6 · GP 4200"); the pay range shows under the basic pay box */
+// "PB-2 · GP 4200" → "GP 4200", "HAG 67000–79000" → "HAG"; a Grade Pay shared by two levels keeps its pay band ("GP 5400 (PB-2)")
+const gpCount = {}; LEVELS.forEach(([, , , gp]) => { const g = gp.replace(/^PB-\d · /, ""); gpCount[g] = (gpCount[g] || 0) + 1; });
+const shortGp = gp => {
+  const g = gp.replace(/^PB-\d · /, "").replace(/^(HAG\+?|Apex|Cabinet Secretary) .*$/, "$1"), pb = (gp.match(/^PB-\d/) || [])[0];
+  return gpCount[g] > 1 && pb ? `${g} (${pb})` : g;
+};
 $("level").innerHTML =
-  `<optgroup label="7th CPC Pay Matrix (6th CPC Grade Pay)">` +
-  LEVELS.map(([l, p, , gp]) => `<option value="${l}">Level ${l} · ${gp} · from ${inr(p)}</option>`).join("") + `</optgroup>` +
-  `<optgroup label="Academic Pay Matrix · UGC (Academic Grade Pay)">` +
-  ACADEMIC.map(([k, p, , agp, l]) => `<option value="${k}">Academic Level ${l} · ${agp} · from ${inr(p)}</option>`).join("") + `</optgroup>`;
+  `<optgroup label="Pay Matrix levels">` +
+  LEVELS.map(([l, , , gp]) => `<option value="${l}">Level ${l} · ${shortGp(gp)}</option>`).join("") + `</optgroup>` +
+  `<optgroup label="University and college teachers">` +
+  ACADEMIC.map(([k, , , agp, l]) => `<option value="${k}">Academic Level ${l} · ${shortGp(agp)}</option>`).join("") + `</optgroup>`;
 $("level").value = "6";
 const mode = () => $("wrap").dataset.mode;
 const fitVal = () => Math.max(1, +$("fit").value || 1);
@@ -917,9 +924,9 @@ $("city").addEventListener("change", () => {
 /* ===== DA rates. Edit these lists when the government announces a new rate. ===== */
 const DA7 = [
   { v: 63, t: "63% · from Jul 2026 (current)", sel: true },
-  { v: 66, t: "66% · Jan 2027 (expected)" },
-  { v: 69, t: "69% · Jul 2027 (expected)" },
-  { v: 72, t: "72% · Jan 2028 (expected)" },
+  { v: 68, t: "68% · Jan 2027 (expected)" },
+  { v: 71, t: "71% · Jul 2027 (expected)" },
+  { v: 74, t: "74% · Jan 2028 (expected)" },
   { v: 60, t: "60% · Jan 2026" },
   { v: 58, t: "58% · Jul 2025" },
   { v: 55, t: "55% · Jan 2025" },
@@ -1631,7 +1638,7 @@ $("pdfBtn").addEventListener("click", () => {
   const arr = mode() === "8" && view() === "arrears", eighth = mode() === "8";
   const loc = I18N.lang === "hi" ? "hi-IN" : "en-IN", now = new Date();
   const today = now.toLocaleDateString(loc, { day: "numeric", month: "long", year: "numeric" }), time = now.toLocaleTimeString(loc, { hour: "numeric", minute: "2-digit" });
-  const lvl = $("level").selectedOptions[0].textContent.replace(/ · (from ₹[\d,]+|₹[\d,]+ से)$/, "");   // "Level 6 · PB-2 · GP 4200"
+  const lvl = $("level").selectedOptions[0].textContent;   // "Level 6 · GP 4200"
   const hit = findCity($("citySearch").value), regimeTxt = $("regime").value === "new" ? L("New regime", "नई कर व्यवस्था") : L("Old regime", "पुरानी कर व्यवस्था");
   const implTxt = $("implSel").value === "custom" ? $("implMonth").value : $("implSel").value;
   const monthTxt = s => { const [y, m] = String(s).split("-").map(Number); return new Date(y, m - 1, 1).toLocaleDateString(loc, { month: "long", year: "numeric" }); };

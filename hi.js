@@ -19,13 +19,13 @@ window.I18N_DICT = {
   // Pay
   "Pay": "वेतन",
   "Pay Matrix level": "पे मैट्रिक्स लेवल",
-  "Shown with the old 6th CPC Grade Pay. University and college teachers: pick your Academic Grade Pay (AGP).": "पुराने 6वें वेतन आयोग के ग्रेड पे के साथ दिखाया गया है। विश्वविद्यालय और कॉलेज शिक्षक: अपना एकेडमिक ग्रेड पे (AGP) चुनें।",
+  "Not sure? Find your old Grade Pay (GP) in the list.": "पता नहीं? सूची में अपना पुराना ग्रेड पे (GP) देखें।", "Pay level": "वेतन लेवल",
   "Basic pay (7th CPC Pay Matrix)": "मूल वेतन (7वें वेतन आयोग का पे मैट्रिक्स)",
   "Basic pay (current 7th CPC → estimated 8th CPC)": "मूल वेतन (वर्तमान 7वां → अनुमानित 8वां वेतन आयोग)",
   "Other amount…": "अन्य राशि…",
   "Your 7th CPC basic pay ₹": "आपका 7वें वेतन आयोग का मूल वेतन ₹",
-  "7th CPC Pay Matrix (6th CPC Grade Pay)": "7वें वेतन आयोग का पे मैट्रिक्स (6वें का ग्रेड पे)",
-  "Academic Pay Matrix · UGC (Academic Grade Pay)": "एकेडमिक पे मैट्रिक्स · UGC (एकेडमिक ग्रेड पे)",
+  "Pay Matrix levels": "पे मैट्रिक्स लेवल",
+  "University and college teachers": "विश्वविद्यालय और कॉलेज शिक्षक",
   // 8th CPC
   "8th Pay Commission estimates": "8वें वेतन आयोग के अनुमान",
   "Fitment factor": "फिटमेंट फैक्टर",
@@ -78,7 +78,7 @@ window.I18N_DICT = {
   "Resets to 0% when a new pay commission starts, then rises every six months.": "नया वेतन आयोग शुरू होने पर 0% हो जाता है, फिर हर छह महीने बढ़ता है।",
   "Enter DA % manually…": "DA % स्वयं लिखें…", "Enter DA % (7th CPC)": "DA % लिखें (7वां वेतन आयोग)", "Enter DA % (8th CPC)": "DA % लिखें (8वां वेतन आयोग)",
   "63% · from Jul 2026 (current)": "63% · जुलाई 2026 से (वर्तमान)", "60% · Jan 2026": "60% · जनवरी 2026",
-  "66% · Jan 2027 (expected)": "66% · जनवरी 2027 (अपेक्षित)", "69% · Jul 2027 (expected)": "69% · जुलाई 2027 (अपेक्षित)", "72% · Jan 2028 (expected)": "72% · जनवरी 2028 (अपेक्षित)",
+  "68% · Jan 2027 (expected)": "68% · जनवरी 2027 (अपेक्षित)", "71% · Jul 2027 (expected)": "71% · जुलाई 2027 (अपेक्षित)", "74% · Jan 2028 (expected)": "74% · जनवरी 2028 (अपेक्षित)",
   "58% · Jul 2025": "58% · जुलाई 2025", "55% · Jan 2025": "55% · जनवरी 2025", "53% · Jul 2024": "53% · जुलाई 2024", "50% · Jan 2024": "50% · जनवरी 2024",
   "0% · when 8th CPC starts": "0% · 8वां वेतन आयोग शुरू होने पर", "3% · after 6 months (expected)": "3% · 6 महीने बाद (अपेक्षित)", "6% · after 1 year (expected)": "6% · 1 वर्ष बाद (अपेक्षित)",
   "9% · after 18 months (expected)": "9% · 18 महीने बाद (अपेक्षित)", "12% · after 2 years (expected)": "12% · 2 वर्ष बाद (अपेक्षित)",
@@ -214,8 +214,8 @@ window.I18N_DICT = {
 };
 
 window.I18N_RULES = [
-  [/^Level (\w+) · (.+) · from (₹[\d,]+)$/, m => `लेवल ${m[1]} · ${m[2].replace("Cabinet Secretary", "कैबिनेट सचिव").replace("Apex", "एपेक्स")} · ${m[3]} से`],
-  [/^Academic Level (\w+) · (.+) · from (₹[\d,]+)$/, m => `एकेडमिक लेवल ${m[1]} · ${m[2]} · ${m[3]} से`],
+  [/^Level (\w+) · (GP \d+(?: \(PB-\d\))?|HAG\+?|Apex|Cabinet Secretary)$/, m => `लेवल ${m[1]} · ${m[2].replace("Cabinet Secretary", "कैबिनेट सचिव").replace("Apex", "एपेक्स")}`],
+  [/^Academic Level (\w+) · (AGP \d+|HAG)$/, m => `एकेडमिक लेवल ${m[1]} · ${m[2]}`],
   [/^(Academic )?Level (\w+)( \([^)]+\))?: (₹[\d,]+) to (₹[\d,]+)\.$/, m => `${m[1] ? "एकेडमिक " : ""}लेवल ${m[2]}${m[3] || ""}: ${m[4]} से ${m[5]} तक।`],
   [/^(Academic )?Level (\w+)( \([^)]+\))? has one basic pay: (₹[\d,]+)\.$/, m => `${m[1] ? "एकेडमिक " : ""}लेवल ${m[2]}${m[3] || ""} में केवल एक मूल वेतन है: ${m[4]}।`],
   [/^(₹[\d,]+) is outside this level\. (.+)$/, (m, t) => `${m[1]} इस लेवल की सीमा से बाहर है। ${t(m[2])}`],
